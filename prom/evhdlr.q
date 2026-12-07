@@ -3,7 +3,28 @@
 //                                    Default Metics                                      //
 // -------------------------------------------------------------------------------------- //
 
+// request-duration histogram buckets (seconds). The defaults suit slow HTTP-style requests; an
+// in-memory q query is typically sub-millisecond, so set finer buckets for it, before the first
+// enableInstHdlr call: PROM_REQUEST_BUCKETS=".0001,.001,.01,.1,1" or setRequestBuckets.
+reqBuckets:.25 .5 1 5 10
+if[count b:getenv`PROM_REQUEST_BUCKETS; reqBuckets:"F"$"," vs b]
+setRequestBuckets:{[b]
+    if[count activeStacks;'"request buckets must be set before enableInstHdlr"];
+    if[not 9h=type b;'"buckets must be a float vector"];
+    if[not all 0<1_deltas b;'"buckets must be strictly ascending"];
+    reqBuckets::b;
+    }
+requestBuckets:{reqBuckets}
+
+// process start (module load), seconds since the unix epoch, a long so serving keeps every digit
+startSecs:`long$(.z.p-1970.01.01D0)div 1000000000
+
 initEvHdlMetrics:{
+    // build information, Prometheus "info" style: a gauge fixed at 1 carrying labels
+    create([name:`kdb_info;mtype:`gauge;help:"kdb+ build: version, release date, os, cores";labels:`version`release`os`cores]);
+    setv[`kdb_info;1;([version:`$string .z.K;release:`$string .z.k;os:.z.o;cores:`$string .z.c])];
+    create([name:`process_start_time_seconds;mtype:`gauge;help:"process start time in seconds since the unix epoch";init:`]);
+    setv[`process_start_time_seconds;startSecs;`];
     // request/handle counter instrumentation
     / number of open handles
     create([name:`kdb_handles_total; mtype:`gauge; help:"number of open handles (ipc and websocket)";init:`]);
@@ -27,7 +48,7 @@ initEvHdlMetrics:{
     /create([name:`kdb_ts_err_total;mtype:`counter;help:"number of errors from timer calls";init:`]);
     // request duration instrumentation (summary and histogram for each instrument)
     / histograms
-    bucketList:(.25 .5 1 5 10);
+    bucketList:reqBuckets;
     create([name:`kdb_sync_histogram_seconds;mtype:`histogram;buckets:bucketList;help:"duration of sync requests";init:`]);
     create([name:`kdb_async_histogram_seconds;mtype:`histogram;buckets:bucketList;help:"duration of async requests";init:`])
     create([name:`kdb_http_get_histogram_seconds;mtype:`histogram;buckets:bucketList;help:"duration of http get requests";init:`]);

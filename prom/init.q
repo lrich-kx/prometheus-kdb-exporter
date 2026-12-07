@@ -10,5 +10,7 @@ export:([
     metrics:{metrics};metricMeta:{metricMeta};             // current metrics
     overLoadHdlr;                                          // overload a handler
     enableInstHdlr;overRideInstHdlr;                       // enable and customize default metrics 
+    addCollector;delCollector;collectors;                  // collectors run on every serve
+    setRequestBuckets;requestBuckets;                      // request-duration histogram buckets
     serve                                                  // what is served to poll endpoint
     ])

@@ -132,11 +132,15 @@ Metric names and label sets for memory (`memory_*`), handles (`kdb_handles_total
 `kdb_ws_total`, `kdb_ts_total`), and the `*_histogram_seconds` / `*_summary_seconds` series are unchanged.
 Existing queries keep working, with these exceptions:
 
-- Remove panels and alerts on `kdb_info`.
+- `kdb_info` is now a Prometheus-style info gauge, fixed at 1 with `version`, `release`, `os` and `cores`
+  labels; rewrite panels and alerts that read its 1.x value.
 - Remove panels and alerts on the six `kdb_*_err_total` series.
 - Summary quantile selectors use `quantile="…"` as in 1.x. If you scraped a 2.0 pre-release build you may
   have `percentile="…"` selectors; change them back.
 - Histogram overflow bucket is `le="+Inf"` as in 1.x.
+- Histogram bucket series are `<metric>_bucket{le="…"}`. Query them as
+  `histogram_quantile(0.99, rate(kdb_sync_histogram_seconds_bucket[5m]))`; 2.0 pre-release builds
+  served the buckets under the bare metric name.
 
 The bundled Grafana dashboard in `examples/DockerCompose/grafana-config/` has been updated accordingly.
 

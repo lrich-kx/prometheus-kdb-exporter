@@ -69,7 +69,14 @@ include their effect:
 - `metrics[]` and `metricMeta[]` return read-only copies of the current state.
 - `overRideInstHdlr` replaces any of the `on_*` / `before_*` / `after_*` hooks after defaults are enabled.
 - `METRICS_ENDPOINT` env var configures the scrape path (default `metrics`).
-- `tests/t.q` assertion suite (`QPATH=$PWD q tests/t.q`).
+- `addCollector` / `delCollector` / `collectors`: named functions run on every serve, to set gauges
+  from process state at scrape time. A failing collector is trapped and counted in
+  `prom_collector_errors_total{collector}`; the scrape still answers.
+- `setRequestBuckets` / `requestBuckets` and the `PROM_REQUEST_BUCKETS` env var: configurable
+  request-duration histogram buckets for the default instrumentation (defaults unchanged).
+- `kdb_info{version,release,os,cores}` (fixed at 1) and `process_start_time_seconds` arrive with the
+  default instrumentation.
+- `tests/t.q` assertion suite (`QPATH=$PWD q tests/t.q`) and `tests/buckets.q` (fresh-process bucket tests).
 - `docs/migration.md` upgrade guide and a Claude Code skill at `.claude/skills/prom-migrate/`.
 - `CHANGELOG.md`.
 - `CLAUDE.md` (with `AGENTS.md` symlink) recording project conventions, q gotchas, testing and the
@@ -86,7 +93,7 @@ include their effect:
 
 ### Removed
 
-- `kdb_info` gauge.
+- The 1.x `kdb_info` gauge. A Prometheus-style info gauge of the same name is back (see Added).
 - `kdb_sync_err_total`, `kdb_async_err_total`, `kdb_http_get_err_total`, `kdb_http_post_err_total`,
   `kdb_ws_err_total`, `kdb_ts_err_total`. The 1.x implementation incremented on every request and
   decremented on success, so the values were not error counts.
@@ -95,6 +102,8 @@ include their effect:
 ### Fixed
 
 - Summary quantile label is `quantile=` (pre-release module builds emitted the non-standard `percentile=`).
+- Histogram bucket series are named `<metric>_bucket`, so `histogram_quantile` can use them (they
+  carried the bare metric name, which Prometheus does not read as a histogram).
 - Histogram overflow bucket is `le="+Inf"` (was `+inf`, which Prometheus does not parse as infinity).
 - `overRideInstHdlr` accepted only `on_*` and the `pg` hooks and omitted `on_poll`; every documented
   hook can now be overridden and the allow-list is derived from one definition.

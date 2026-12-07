@@ -42,6 +42,8 @@ s:prom.serve[]
 t)0<count ss[s;"quantile=\"0.5\""]
 t)0=count ss[s;"percentile"]
 t)0<count ss[s;"le=\"+Inf\""]
+t)0<count ss[s;"metric_B_bucket{method=\"GET\",status=\"200\",handler=\"/hist\",le=\"+Inf\"} 1"]   / histogram series need the _bucket suffix
+t)0<count ss[s;"\nmetric_B_count{"]
 t)0=count ss[s;"+inf\""]
 t)0<count ss[s;"metric_B_count{method=\"GET\",status=\"200\",handler=\"/hist\"} 1"]
 
@@ -79,3 +81,32 @@ t)"\n"~last prom.serve[]
 prom.enableInstHdlr`ws;
 t)2~.z.ws "1+1"
 / (kdb_ws_total is not asserted here: before_ws was replaced by a no-op in the override test above)
+
+// collector registry: every registered collector runs on each serve, by name, replaceable
+prom.create([name:`metric_R;mtype:`gauge;help:"set by a collector";init:`])
+runs:0
+prom.addCollector[`rows;{runs::runs+1; prom.setv[`metric_R;42f;`]}]
+s:prom.serve[]
+t)1=runs
+t)0<count ss[s;"metric_R 42"]
+prom.addCollector[`rows;{runs::runs+10}]                  / same name replaces, never stacks
+prom.serve[];
+t)11=runs
+t)`rows in prom.collectors[]
+// a failing collector is trapped and counted; the others still run and serve still answers
+prom.addCollector[`boom;{'"kaboom"}]
+s:prom.serve[]
+t)21=runs
+t)0<count ss[s;"prom_collector_errors_total{collector=\"boom\"} 1"]
+prom.delCollector`boom
+t)not `boom in prom.collectors[]
+t)0b~@[prom.addCollector[`bad];42;0b]                / a collector must be a function
+
+// request buckets are configurable, but only before the default metrics exist
+t)0b~@[prom.setRequestBuckets;.001 .01;0b]           / enableInstHdlr already ran above: refused
+t)(.25 .5 1 5 10)~prom.requestBuckets[]
+
+// kdb_info and process start time arrive with the default metrics
+s:prom.serve[]
+t)0<count ss[s;"kdb_info{version=\""]
+t)0<count ss[s;"process_start_time_seconds "]

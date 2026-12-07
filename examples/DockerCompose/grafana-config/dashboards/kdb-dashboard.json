@@ -249,7 +249,7 @@
       "reverseYBuckets": false,
       "targets": [
         {
-          "expr": "rate(kdb_sync_histogram_seconds{instance=\"$Server\"}[30s])",
+          "expr": "rate(kdb_sync_histogram_seconds_bucket{instance=\"$Server\"}[30s])",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{le}}",
@@ -318,7 +318,7 @@
       "reverseYBuckets": false,
       "targets": [
         {
-          "expr": "rate(kdb_async_histogram_seconds{instance=\"$Server\"}[30s])",
+          "expr": "rate(kdb_async_histogram_seconds_bucket{instance=\"$Server\"}[30s])",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{le}}",
@@ -492,7 +492,7 @@
       "reverseYBuckets": false,
       "targets": [
         {
-          "expr": "rate(kdb_http_get_histogram_seconds{instance=\"$Server\"}[30s])",
+          "expr": "rate(kdb_http_get_histogram_seconds_bucket{instance=\"$Server\"}[30s])",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{le}}",
@@ -612,7 +612,7 @@
       "reverseYBuckets": false,
       "targets": [
         {
-          "expr": "rate(kdb_http_post_histogram_seconds{instance=\"$Server\"}[30s])",
+          "expr": "rate(kdb_http_post_histogram_seconds_bucket{instance=\"$Server\"}[30s])",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{le}}",
@@ -1025,7 +1025,7 @@
       "reverseYBuckets": false,
       "targets": [
         {
-          "expr": "rate(kdb_ws_histogram_seconds{instance=\"$Server\"}[30s])",
+          "expr": "rate(kdb_ws_histogram_seconds_bucket{instance=\"$Server\"}[30s])",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{le}}",
@@ -1352,7 +1352,7 @@
       "reverseYBuckets": false,
       "targets": [
         {
-          "expr": "rate(kdb_ts_histogram_seconds{instance=\"$Server\"}[30s])",
+          "expr": "rate(kdb_ts_histogram_seconds_bucket{instance=\"$Server\"}[30s])",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{le}}",
