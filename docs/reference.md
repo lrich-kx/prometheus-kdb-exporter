@@ -24,6 +24,15 @@ Inspect and serve<br>
 [`prom.metricMeta`](#prommetricmeta)  Metric definitions<br>
 [`prom.serve`](#promserve)         Render all metrics in the Prometheus text exposition format
 
+Collect on scrape<br>
+[`prom.addCollector`](#promaddcollector)  Register a named function run on every serve<br>
+[`prom.delCollector`](#promdelcollector)  Remove a collector<br>
+[`prom.collectors`](#promcollectors)      Names of the registered collectors
+
+Request-duration buckets<br>
+[`prom.setRequestBuckets`](#promsetrequestbuckets)  Set the default instrumentation's histogram buckets<br>
+[`prom.requestBuckets`](#promrequestbuckets)        Current request-duration buckets
+
 Instrument event handlers<br>
 [`prom.enableInstHdlr`](event-handlers.md#promenableinsthdlr), [`prom.overRideInstHdlr`](event-handlers.md#promoverrideinsthdlr), [`prom.overLoadHdlr`](event-handlers.md#promoverloadhdlr) are documented in [event-handlers.md](event-handlers.md).
 
@@ -46,7 +55,7 @@ QPATH=/path/to/prometheus-kdb-exporter q -p 8080
 q)prom:use`prom
 NOTE: setting .z.ph for /metrics
 q)key prom
-`create`inc`incr`dec`decr`setv`obs`del`init`metrics`metricMeta`overLoadHdlr`enableInstHdlr`overRideInstHdlr`serve
+`create`inc`incr`dec`decr`setv`obs`del`init`metrics`metricMeta`overLoadHdlr`enableInstHdlr`overRideInstHdlr`addCollector`delCollector`collectors`setRequestBuckets`requestBuckets`serve
 ```
 
 Loading the module replaces `.z.ph` so that `GET /metrics` returns [`prom.serve[]`](#promserve). Any `.z.ph` already defined is preserved and called for every other path.
@@ -61,6 +70,7 @@ Read from the environment when the module loads.
 | variable           | default   | description                                                                                                                 |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `METRICS_ENDPOINT` | `metrics` | HTTP path served by `.z.ph`, i.e. `http://host:port/metrics`. Set without a leading slash.                                 |
+| `PROM_REQUEST_BUCKETS` | `.25,.5,1,5,10` | comma-separated upper bounds (seconds) for the default instrumentation's request-duration histograms; see [`prom.setRequestBuckets`](#promsetrequestbuckets) |
 | `CACHELENGTH`      | `100000`  | default window of observations kept per `summary` instance; can be overridden per metric with `cacheLength` in `prom.create` |
 
 ---
@@ -349,11 +359,11 @@ metric_D_count 2
 metric_B{method="GET",handler="/db"} 300
 # HELP metric_C some description
 # TYPE metric_C histogram
-metric_C{method="POST",le="0.1"} 0
-metric_C{method="POST",le="0.5"} 1
-metric_C{method="POST",le="1"} 1
-metric_C{method="POST",le="2.5"} 1
-metric_C{method="POST",le="+Inf"} 1
+metric_C_bucket{method="POST",le="0.1"} 0
+metric_C_bucket{method="POST",le="0.5"} 1
+metric_C_bucket{method="POST",le="1"} 1
+metric_C_bucket{method="POST",le="2.5"} 1
+metric_C_bucket{method="POST",le="+Inf"} 1
 metric_C_sum{method="POST"} 0.2
 metric_C_count{method="POST"} 1
 ```
@@ -366,12 +376,12 @@ With the [default instrumentation](event-handlers.md) enabled the same format is
 kdb_sync_total 1
 # HELP kdb_sync_histogram_seconds duration of sync requests
 # TYPE kdb_sync_histogram_seconds histogram
-kdb_sync_histogram_seconds{le="0.25"} 1
-kdb_sync_histogram_seconds{le="0.5"} 1
-kdb_sync_histogram_seconds{le="1"} 1
-kdb_sync_histogram_seconds{le="5"} 1
-kdb_sync_histogram_seconds{le="10"} 1
-kdb_sync_histogram_seconds{le="+Inf"} 1
+kdb_sync_histogram_seconds_bucket{le="0.25"} 1
+kdb_sync_histogram_seconds_bucket{le="0.5"} 1
+kdb_sync_histogram_seconds_bucket{le="1"} 1
+kdb_sync_histogram_seconds_bucket{le="5"} 1
+kdb_sync_histogram_seconds_bucket{le="10"} 1
+kdb_sync_histogram_seconds_bucket{le="+Inf"} 1
 kdb_sync_histogram_seconds_sum 0.000797174
 kdb_sync_histogram_seconds_count 1
 # HELP kdb_sync_summary_seconds duration of sync requests
@@ -381,4 +391,78 @@ kdb_sync_summary_seconds{quantile="0.5"} 0.000797174
 kdb_sync_summary_seconds{quantile="0.75"} 0.000797174
 kdb_sync_summary_seconds_sum 0.000797174
 kdb_sync_summary_seconds_count 1
+```
+
+---
+
+## `prom.addCollector`
+
+_Register a named function that runs on every serve_
+
+```txt
+prom.addCollector[name;fn]
+```
+
+| argument | type     | description |
+| -------- | -------- | ----------- |
+| `name`   | symbol   | collector name; adding an existing name replaces that collector |
+| `fn`     | function | called with `::` at the start of every [`prom.serve`](#promserve), before the text is rendered |
+
+Use a collector to set gauges from process state (table counts, file sizes, subscriber lists) just before a scrape, instead of on every update. A collector that signals is trapped: the scrape still answers, the error goes to stderr, and `prom_collector_errors_total{collector="name"}` is incremented.
+
+```q
+q)prom.create([name:`rows;mtype:`gauge;help:"rows in trade";init:`])
+q)trade:([]sym:`a`b;px:1 2f)
+q)prom.addCollector[`rows;{prom.setv[`rows;count trade;`]}]
+q)-1 prom.serve[];
+# HELP rows rows in trade
+# TYPE rows gauge
+rows 2
+```
+
+## `prom.delCollector`
+
+_Remove a collector_
+
+```txt
+prom.delCollector name
+```
+
+Removing a name that is not registered does nothing.
+
+## `prom.collectors`
+
+_Names of the registered collectors_
+
+```q
+q)prom.collectors[]
+,`rows
+```
+
+## `prom.setRequestBuckets`
+
+_Set the request-duration histogram buckets of the default instrumentation_
+
+```txt
+prom.setRequestBuckets buckets
+```
+
+| argument  | type         | description |
+| --------- | ------------ | ----------- |
+| `buckets` | float vector | strictly ascending upper bounds, in seconds; `+Inf` is added when served |
+
+The defaults (`.25 .5 1 5 10`) suit HTTP-style requests. An in-memory q query usually takes well under a millisecond, so every observation lands in the first bucket; set finer buckets for q services. Call it **before** the first [`prom.enableInstHdlr`](event-handlers.md#promenableinsthdlr), which creates the histograms; afterwards it signals. The `PROM_REQUEST_BUCKETS` environment variable sets the same thing at load.
+
+```q
+q)prom.setRequestBuckets .0001 .001 .01 .1 1
+q)prom.enableInstHdlr`pg
+```
+
+## `prom.requestBuckets`
+
+_Current request-duration buckets_
+
+```q
+q)prom.requestBuckets[]
+0.0001 0.001 0.01 0.1 1
 ```

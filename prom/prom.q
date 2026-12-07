@@ -147,7 +147,7 @@ fmtMetric:{[data];
     (name;mtype;label):data`metric`mtype`label;
     if[mtype~`histogram;
         d:data`val;
-        :string[name],/:makeCombLabel[`le;key d;get d;label],makeExtraLabel[data]
+        :((string[name],"_bucket"),/:makeCombLabel[`le;key d;get d;label]),string[name],/:makeExtraLabel[data]
         ];
 
     if[mtype~`summary;
@@ -168,7 +168,28 @@ fmtMetric:{[data];
 // write all metrics to a servable string
 // for each metric, fmt each submetric (i.e. each label) - for a single metric there can be multiple row values, one per label set and add the header
 writeMetric:{[met] "\n" sv writeHdr[met],raze fmtMetric each select from .z.M.metrics where metric=met}
-serve:{if[not count mets:distinct exec metric from .z.M.metrics;:""]; ("\n" sv writeMetric each mets),"\n"};   / exposition format requires a terminating newline
+serve:{runCollectors[]; if[not count mets:distinct exec metric from .z.M.metrics;:""]; ("\n" sv writeMetric each mets),"\n"};   / exposition format requires a terminating newline
+
+// -------------------------------------------------------------------------------------- //
+//                                   Collector registry                                   //
+// -------------------------------------------------------------------------------------- //
+
+// named functions run on every serve, to set gauges from process state just before a scrape.
+// One slot per name: adding an existing name replaces it. The null-symbol sentinel keeps the
+// dictionary's values a general list.
+collectorFns:(enlist`)!enlist(::)
+addCollector:{[nm;fn] if[not -11h=type nm;'"collector name must be a symbol"]; if[not (type fn) within 100 112h;'"collector must be a function"]; collectorFns[nm]:fn;}
+delCollector:{[nm] collectorFns _: nm;}
+collectors:{key[collectorFns] except `}
+
+// a failing collector must not stop the scrape: trap it, count it, say so on stderr
+collectorFailed:{[nm;e]
+    if[not `prom_collector_errors_total in key metricMeta;
+        create([name:`prom_collector_errors_total;mtype:`counter;help:"collector failures during a scrape";labels:enlist`collector])];
+    inc[`prom_collector_errors_total;([collector:nm])];
+    -2"prom: collector ",string[nm]," failed: ",$[10h=type e;e;string e];
+    }
+runCollectors:{{[nm] @[collectorFns nm;::;collectorFailed nm]} each collectors[];}
 
 // -------------------------------------------------------------------------------------- //
 //                         Handler Override and Packaged Defaults                          //

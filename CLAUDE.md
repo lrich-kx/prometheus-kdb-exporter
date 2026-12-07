@@ -114,6 +114,7 @@ Landmines we have stepped on here. Check the list before "simplifying" the code 
 ```bash
 # unit/integration assertions - silent output and exit 0 means pass
 QPATH=$PWD q tests/t.q -q </dev/null
+QPATH=$PWD q tests/buckets.q -q </dev/null   # bucket config needs a fresh process
 
 # exposition format, over real HTTP
 QPATH=$PWD q examples/exporter.q -p 8080 &

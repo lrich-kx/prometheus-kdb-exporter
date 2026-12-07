@@ -109,6 +109,8 @@ Created by the first call to `enableInstHdlr`, all without labels. Which of them
 | metric                            | type      | updated by | help                                        |
 | --------------------------------- | --------- | ---------- | ------------------------------------------- |
 | `kdb_handles_total`               | gauge     | po pc wo wc | number of open handles (ipc and websocket) |
+| `kdb_info`                        | gauge     | any        | 1, labelled `version`, `release`, `os`, `cores` |
+| `process_start_time_seconds`      | gauge     | any        | module load time, seconds since the unix epoch |
 | `kdb_ipc_opened_total`            | counter   | po         | number of ipc sockets opened                |
 | `kdb_ipc_closed_total`            | counter   | pc         | number of ipc sockets closed                |
 | `kdb_ws_opened_total`             | counter   | wo         | number of websockets opened                 |
@@ -119,7 +121,7 @@ Created by the first call to `enableInstHdlr`, all without labels. Which of them
 | `kdb_http_post_total`             | counter   | pp         | number of http post requests                |
 | `kdb_ws_total`                    | counter   | ws         | number of websocket messages                |
 | `kdb_ts_total`                    | counter   | ts         | number of timer calls                       |
-| `kdb_sync_histogram_seconds`      | histogram | pg         | duration of sync requests                   |
+| `kdb_sync_histogram_seconds`      | histogram | pg         | duration of sync requests (buckets: [`setRequestBuckets`](reference.md#promsetrequestbuckets)) |
 | `kdb_async_histogram_seconds`     | histogram | ps         | duration of async requests                  |
 | `kdb_http_get_histogram_seconds`  | histogram | ph         | duration of http get requests               |
 | `kdb_http_post_histogram_seconds` | histogram | pp         | duration of http post requests              |

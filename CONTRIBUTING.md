@@ -44,6 +44,7 @@ The tests need a KDB-X `q` on your `PATH`. From the repository root:
 
 ```bash
 QPATH=$PWD q tests/t.q -q </dev/null
+QPATH=$PWD q tests/buckets.q -q </dev/null   # bucket config needs a fresh process
 ```
 
 Each `t)` line is an assertion; a passing run prints nothing beyond the module's load message and
