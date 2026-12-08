@@ -60,6 +60,11 @@ prometheus-kdb-exporter/
   `enableInstHdlr` `overRideInstHdlr` `serve`. Adding, removing or changing the signature of any of these
   is a contract change: update [docs/reference.md](docs/reference.md), add a CHANGELOG entry, and say
   so in the commit message.
+- **The instance table has lookups that must stay in step with it.** `mdef` (definition per metric,
+  set by `create`), `rows` (label strings and row numbers per metric, `` `u# ``) and the summary rings
+  (`val` holds the last `cacheLength+1` observations in write order, oldest at `cnt mod` its size) are
+  maintained by `create`, `initMetricVals` and `del`/`reindex`. Code that adds or removes rows any other
+  way breaks every later update. `metrics[]` returns `instances[]`, which puts the rings back in order.
 - **Keep the two-file split.** `prom.q` owns the metric table, validation, update paths and the text
   serialiser. `evhdlr.q` owns the default metric definitions, the handler wrappers and the hook
   functions. Default metrics are created only when `enableInstHdlr` is first called, never at load.
@@ -110,6 +115,11 @@ Landmines we have stepped on here. Check the list before "simplifying" the code 
 - **A missing trailing newline in the served text is invisible in most tests.** Writing `serve[]` to a
   file with `0:` adds one; the HTTP response does not. `promtool` rejects it with "unexpected end of
   input stream". Always validate over a real `curl`.
+- **`update ... from .z.M.metrics` amends the stored table in place** (it names the table) and returns
+  the name; to return a modified copy, update a local (`t:metrics; update ... from t`).
+- **Assigning dictionaries into a dictionary whose values are all dictionaries collapses it to a
+  table**, and the next one with different keys fails with `'mismatch`. `mdef` and `collectorFns` start
+  with a null-symbol sentinel for that reason; an unknown name then finds the sentinel `(::)`.
 - **q is right-to-left.** `i+1 >= n` is `i + (1 >= n)`. Parenthesise compound expressions.
 
 ## Testing
