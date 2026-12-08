@@ -74,9 +74,13 @@ include their effect:
   `prom_collector_errors_total{collector}`; the scrape still answers.
 - `setRequestBuckets` / `requestBuckets` and the `PROM_REQUEST_BUCKETS` env var: configurable
   request-duration histogram buckets for the default instrumentation (defaults unchanged).
+- `setRequestSummaries` / `requestSummaries` and the `PROM_REQUEST_SUMMARIES` env var: turn off the
+  default instrumentation's request-duration summaries, which cost an observation per request and a
+  sort of each window per scrape, when the histograms are what is read (on by default).
 - `kdb_info{version,release,os,cores}` (fixed at 1) and `process_start_time_seconds` arrive with the
   default instrumentation.
-- `tests/t.q` assertion suite (`QPATH=$PWD q tests/t.q`) and `tests/buckets.q` (fresh-process bucket tests).
+- `tests/t.q` assertion suite (`QPATH=$PWD q tests/t.q`) `tests/buckets.q` (fresh-process bucket tests) and
+  `tests/summaries.q` (fresh-process summary opt-out tests).
 - `docs/migration.md` upgrade guide and a Claude Code skill at `.claude/skills/prom-migrate/`.
 - `CHANGELOG.md`.
 - `CLAUDE.md` (with `AGENTS.md` symlink) recording project conventions, q gotchas, testing and the

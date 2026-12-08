@@ -12,5 +12,6 @@ export:([
     enableInstHdlr;overRideInstHdlr;                       // enable and customize default metrics 
     addCollector;delCollector;collectors;                  // collectors run on every serve
     setRequestBuckets;requestBuckets;                      // request-duration histogram buckets
+    setRequestSummaries;requestSummaries;                  // request-duration summaries on or off
     serve                                                  // what is served to poll endpoint
     ])
