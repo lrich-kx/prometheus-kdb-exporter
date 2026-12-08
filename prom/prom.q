@@ -15,6 +15,10 @@ CACHELENGTH:100000^"I"$getenv`CACHELENGTH
 // init vals
 metricMeta:([]);
 .z.M.metrics set ([] metric:`$();mtype:`$();label:`$();total:`float$();cnt:`long$();val:());
+// lookups kept beside them so an update goes straight to its definition and row, never scanning:
+// (the null-symbol sentinel keeps the values a general list: dictionaries would collapse to a table)
+mdef:(enlist`)!enlist(::);       / metric -> its definition, flipped as validateLabels and validateOp read it
+rows:(`$())!();                  / metric -> (labels;row indices into metrics), in step with the table
 
 // -------------------------------------------------------------------------------------- //
 //                                         APIs                                           //
@@ -63,41 +67,55 @@ validateLabels:{[mmeta;labels]
 create:{[args]
     args:validateCreate[args];
     metricMeta[args`name]:enlist args;
+    mdef[args`name]:flip enlist args;
+    rows[args`name]:(`$();`long$());
     if[`init in key args; initMetric[args`name;args`init]];
     }
 
 // delete metric class and all instances
 del:{[met]
     metricMeta _: met;
+    mdef _: met;
     delete from .z.M.metrics where metric=met;
+    reindex[];
     }
+
+// rebuild rows from the table after a delete has shifted the row numbers
+reindex:{rows::key[mdef]!{[t;m] exec (label;i) from t where metric=m}[.z.M.metrics] each key mdef;}
+
+// row of an instance, null if it does not exist yet
+rowOf:{[met;lbl] r:rows met; r[1] r[0]?lbl}
 
 // update metric table with initial value(s)
 initMetricVals:{[mmeta;labels]
     (metric;mtype):raze mmeta[`name`mtype];
+    i:count metrics;
     if[mtype in `counter`gauge; initVal:enlist 0];
     if[`summary~mtype; initVal:()];
     if[`histogram~mtype;buckets:raze mmeta[`buckets]; initVal:(buckets,0W)!(count[buckets]+1)#0];
     $[mtype in `summary`histogram;
         .z.M.metrics upsert ([metric:metric;mtype:mtype;total:0f;cnt:0;val:initVal;label:labels]);
         .z.M.metrics upsert ([metric:metric;mtype:mtype;val:initVal;label:labels])
-        ]
+        ];
+    rows[metric]:rows[metric],'(labels;i);
     }
 
-getMetric:{[metric] if[not metric in key metricMeta;'"metric not found"];:flip metricMeta[metric]}
+getMetric:{[metric] if[(null metric) or not metric in key mdef;'"metric not found"];mdef metric}
 
 // init a new instance of a metric
 initMetric:{[met;labels]
        mmeta:getMetric[met];
        lbl:validateLabels[mmeta;labels];
-       if[count select from .z.M.metrics where metric=met, label=lbl;'"metric instance already exists"]; 
+       if[not null rowOf[met;lbl];'"metric instance already exists"];
        initMetricVals[mmeta;lbl];
        }
 
-// upd functions for metrics table updates
-updVal:{enlist (),x[z;y]}   / (), keeps val a list for every op (: would otherwise store an atom)
-updDict:{enlist x,k!v:(x k:key[x] where y<=key x)+1}
-
+// update one instance (row i) in place, by metric type
+updVal:{[mm;i;vl;op] metrics[i;`val]:(),op[metrics[i;`val];vl];}   / (), keeps val a list for every op (: would otherwise store an atom)
+tally:{[i;vl] metrics[i;`total]+:`float$vl; metrics[i;`cnt]+:1;}
+updHist:{[mm;i;vl;op] tally[i;vl]; d:metrics[i;`val]; metrics[i;`val]:d+vl<=key d;}
+updSumm:{[mm;i;vl;op] tally[i;vl]; metrics[i;`val]:sublist[neg first mm`cacheLength;metrics[i;`val]],vl;}
+updFns:`counter`gauge`histogram`summary!(updVal;updVal;updHist;updSumm)
 
 // generic metric upd for all mtypes - init new instance before operation (non-existent)
 updMetric:{[met;vl;lbl;op]
@@ -105,11 +123,8 @@ updMetric:{[met;vl;lbl;op]
     lbl:validateLabels[mmeta;lbl];
     mtype:first mmeta`mtype;
     validateOp[mtype;op;vl];
-    if[not count select from .z.M.metrics where metric=met, label=lbl; initMetricVals[mmeta;lbl]]; 
-    if[mtype in `summary`histogram; update total+`float$vl, cnt+1j from .z.M.metrics where metric=met, label=lbl];
-    if[`histogram~mtype;update .z.m.updDict[;vl] raze val from .z.M.metrics where metric=met, label=lbl];
-    if[`summary~mtype;update .z.m.updVal[,;vl;] sublist[neg[first .z.m.metricMeta[met;`cacheLength]];first val] from .z.M.metrics where metric=met, label=lbl];
-    if[mtype in `gauge`counter;update .z.m.updVal[op;vl;] first val from .z.M.metrics where metric=met, label=lbl];
+    if[null i:rowOf[met;lbl]; initMetricVals[mmeta;lbl]; i:rowOf[met;lbl]];
+    updFns[mtype][mmeta;i;vl;op];
     }
 
 // projections for methods
