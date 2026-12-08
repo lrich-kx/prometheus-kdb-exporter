@@ -76,7 +76,7 @@ validateLabels:{[mmeta;labels]
 create:{[args]
     args:validateCreate[args];
     metricMeta[args`name]:enlist args;
-    mdef[args`name]:flip enlist args;
+    mdef[args`name]:flip enlist args,$[`histogram~args`mtype;enlist[`bounds]!enlist"f"$args[`buckets],0W;()!()];
     rows[args`name]:(`$();`long$());
     if[`init in key args; initMetric[args`name;args`init]];
     }
@@ -128,7 +128,8 @@ initMetric:{[met;labels]
 // update one instance (row i) in place: a counter or gauge by its operation, else by metric type
 opFns:`incr`decr`setv!({[i;vl] metrics[i;`val]+:vl;};{[i;vl] metrics[i;`val]-:vl;};{[i;vl] metrics[i;`val]:(),vl;})   / (), keeps val a list (setv would otherwise store an atom)
 tally:{[i;vl] metrics[i;`total]+:`float$vl; metrics[i;`cnt]+:1;}
-updHist:{[mm;i;vl] tally[i;vl]; d:metrics[i;`val]; metrics[i;`val]:d+vl<=key d;}
+// bounds is the bucket keys as floats, set on create: comparing against the mixed (buckets,0W) keys is slower
+updHist:{[mm;i;vl] tally[i;vl]; d:metrics[i;`val]; metrics[i;`val]:d+vl<=first mm`bounds;}   / (+: cannot amend a dictionary cell)
 // a summary keeps its last cacheLength+1 observations (what the earlier copy-then-append kept) in a
 // ring: append until it is full, then overwrite the oldest in place. instances[] restores the order.
 updSumm:{[mm;i;vl]
