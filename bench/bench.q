@@ -40,6 +40,7 @@ cases:(
     ("on_poll (memory gauges)";    2000; {P.on_poll`});
     ("serve (full windows)";         20; {P.serve[]});
     ("inc first-seen label";       2000; {prom.inc[`bench_new;([id:.b.id+:1])]});   / adds 8000 instances: keep last
+    ("inc labelled, 8000 labels";  20000; {prom.inc[`bench_new;([id:.b.id])]});   / the newest label set
     ("serve (+8000 instances)";      20; {P.serve[]}))
 r:(`$cases[;0])!bench .' cases;
 -1 (-28$"pg overhead"),": ",.Q.f[3;r[`$"wrapped .z.pg"]-r`$"native value"]," us/op";

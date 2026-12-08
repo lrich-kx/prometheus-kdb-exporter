@@ -19,6 +19,7 @@ metricMeta:([]);
 // (the null-symbol sentinel keeps the values a general list: dictionaries would collapse to a table)
 mdef:(enlist`)!enlist(::);       / metric -> its definition, flipped as validateLabels and validateOp read it
 rows:(`$())!();                  / metric -> (labels;row indices into metrics), in step with the table
+                                 / (labels carry `u#, so finding one is a hash lookup at any cardinality)
 
 // -------------------------------------------------------------------------------------- //
 //                                         APIs                                           //
@@ -79,7 +80,7 @@ create:{[args]
     args:validateCreate[args];
     metricMeta[args`name]:enlist args;
     mdef[args`name]:flip enlist args,$[`histogram~args`mtype;enlist[`bounds]!enlist"f"$args[`buckets],0W;()!()];
-    rows[args`name]:(`$();`long$());
+    rows[args`name]:(`u#`$();`long$());
     if[`init in key args; initMetric[args`name;args`init]];
     }
 
@@ -92,7 +93,7 @@ del:{[met]
     }
 
 // rebuild rows from the table after a delete has shifted the row numbers
-reindex:{rows::key[mdef]!{[t;m] exec (label;i) from t where metric=m}[.z.M.metrics] each key mdef;}
+reindex:{rows::key[mdef]!{[t;m] exec (`u#label;i) from t where metric=m}[.z.M.metrics] each key mdef;}
 
 // row of an instance, null if it does not exist yet
 rowOf:{[met;lbl] r:rows met; r[1] r[0]?lbl}
@@ -108,7 +109,7 @@ initMetricVals:{[mmeta;labels]
         .z.M.metrics upsert ([metric:metric;mtype:mtype;total:0f;cnt:0;val:initVal;label:labels]);
         .z.M.metrics upsert ([metric:metric;mtype:mtype;val:initVal;label:labels])
         ];
-    rows[metric]:rows[metric],'(labels;i);
+    rows[metric;0],:labels; rows[metric;1],:i;   / appended in place: `u# is kept, nothing is copied
     }
 
 // the instance table as metrics[] returns it: each summary window in observation order, oldest first
