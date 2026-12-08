@@ -22,9 +22,10 @@ jobs:
       - name: Create artifacts
         run: |
           mkdir artifacts &&
-          tar  -zcvf artifacts/prometheus-exporter-linux.tgz README.md CHANGELOG.md install.sh LICENSE prom examples docs &&
-          tar  -zcvf artifacts/prometheus-exporter-macos.tgz README.md CHANGELOG.md install.sh LICENSE prom examples docs &&
-          zip -r artifacts/prometheus-exporter-windows.zip README.md CHANGELOG.md install.bat LICENSE prom examples docs
+          # examples/tick-x is kept in the repo but not shipped (KXI-75539)
+          tar  --exclude=examples/tick-x -zcvf artifacts/prometheus-exporter-linux.tgz README.md CHANGELOG.md install.sh LICENSE prom examples docs &&
+          tar  --exclude=examples/tick-x -zcvf artifacts/prometheus-exporter-macos.tgz README.md CHANGELOG.md install.sh LICENSE prom examples docs &&
+          zip -r artifacts/prometheus-exporter-windows.zip README.md CHANGELOG.md install.bat LICENSE prom examples docs -x 'examples/tick-x/*'
  
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v6

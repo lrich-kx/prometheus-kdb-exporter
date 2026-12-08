@@ -44,7 +44,7 @@ prometheus-kdb-exporter/
 ├── .claude/skills/prom-migrate/  ← Claude Code skill for 1.x → 2.x migrations
 │   └── references/api-mapping.md ← the mapping table (duplicated in docs/migration.md, KEEP IN SYNC)
 ├── install.sh, install.bat    ← copy prom/ onto the module search path (ask q for .Q.m.SP)
-├── .github/workflows/build.yml ← packages prom/ docs/ examples/ into release tarballs on GitHub Release
+├── .github/workflows/build.yml ← packages prom/ docs/ examples/ (minus examples/tick-x) into release tarballs on GitHub Release
 ├── CHANGELOG.md               ← Keep-a-Changelog
 ├── CONTRIBUTING.md, README.md, LICENSE (Apache-2.0)
 └── CLAUDE.md, AGENTS.md → CLAUDE.md
