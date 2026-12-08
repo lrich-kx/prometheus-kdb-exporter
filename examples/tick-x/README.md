@@ -1,5 +1,10 @@
 # tick-x + prom: a worked multi-process example
 
+> **Not shipped, and due for removal.** This example is superseded by a dedicated kdb+tick
+> observability module that is not yet public. It is excluded from the 2.0.0 release
+> archives, is not maintained, and will be deleted from this repository once its
+> replacement is published. Until then it remains here for reference only.
+
 Instruments every node of the
 [kdbx-tick-reference-architecture](https://github.com/KxSystems/kdbx-tick-reference-architecture)
 `tick-x` stack with the `prom` module — default metrics everywhere, custom operational and
