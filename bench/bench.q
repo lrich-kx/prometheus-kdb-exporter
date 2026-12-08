@@ -18,10 +18,11 @@ prom.create([name:`bench_h;mtype:`histogram;help:"bench histogram";init:`]);
 prom.create([name:`bench_hl;mtype:`histogram;help:"labelled histogram";labels:`method`code]);
 prom.create([name:`bench_s;mtype:`summary;help:"bench summary";init:`]);   / default CACHELENGTH window
 
-/ fill every summary the cases touch, so each runs with a full window
+/ fill every summary the cases touch, so each runs with a full window of unsorted values
+/ (a sorted window would flatter serve: its quantiles sort each window)
 w:1+first prom.metricMeta[][`bench_s;`cacheLength]
 -1"filling 4 summary windows (",string[w]," observations each)";
-{prom.obs[x;;`] each 1e-6*1+til w} each `bench_s`kdb_sync_summary_seconds`kdb_async_summary_seconds`kdb_ts_summary_seconds;
+{prom.obs[x;;`] each 1e-6+w?1e-3} each `bench_s`kdb_sync_summary_seconds`kdb_async_summary_seconds`kdb_ts_summary_seconds;
 lbl:([method:`GET;code:`200])
 .b.id:0
 
