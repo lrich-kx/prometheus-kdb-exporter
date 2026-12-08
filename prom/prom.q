@@ -43,14 +43,23 @@ validateCreate:{[args]
     :args;
     }
 
-// validate operation
-validateOp:{[mtype;op;vl]
-    op:first string[op];
-    if[(not ":"~op) and vl<=0;'"value argument must be > 0"];
+// the rules an operation must pass for a metric type. op is "+" incr, "-" decr, ":" setv, " " obs
+opRule:{[mtype;op]
     if[":"~op; if[not `gauge~mtype;'"set option only available on gauge metric"]];
     if[mtype~`counter; if[not "+"~op;'"counters can only be incremented/increased - operation not allowed"]];
     if[" "~op; if[not mtype in `summary`histogram;'"observations only available on histogram or summary metric"]];
     if[(not " "~op) and mtype in `summary`histogram;'"only observations allowed on histogram/summary metric"];
+    }
+
+// the rules depend only on (mtype;op), so run them once here: opErr[mtype;op] is the first message
+// they raise, "" when the operation is allowed
+ops:`incr`decr`setv`obs
+opErr:{x!{[m] ops!{[m;o] @[{opRule[x;y];""}m;o;::]}[m] each "+-: "} each x}`counter`gauge`histogram`summary
+
+// validate operation
+validateOp:{[mtype;op;vl]
+    if[(not `setv~op) and vl<=0;'"value argument must be > 0"];
+    if[count e:opErr[mtype;op];'e];
     }
 
 // return label string for downstream logic
@@ -106,7 +115,7 @@ instances:{
     @[t;`val;@[;s;:;{$[count y;(x mod count y) rotate y;y]}'[t[`cnt]s;t[`val]s]]]
     }
 
-getMetric:{[metric] if[(null metric) or not metric in key mdef;'"metric not found"];mdef metric}
+getMetric:{[metric] if[(::)~m:mdef metric;'"metric not found"];m}   / an unknown (or null) name finds the sentinel
 
 // init a new instance of a metric
 initMetric:{[met;labels]
@@ -116,30 +125,28 @@ initMetric:{[met;labels]
        initMetricVals[mmeta;lbl];
        }
 
-// update one instance (row i) in place, by metric type
-updVal:{[mm;i;vl;op] metrics[i;`val]:(),op[metrics[i;`val];vl];}   / (), keeps val a list for every op (: would otherwise store an atom)
+// update one instance (row i) in place: a counter or gauge by its operation, else by metric type
+opFns:`incr`decr`setv!({[i;vl] metrics[i;`val]+:vl;};{[i;vl] metrics[i;`val]-:vl;};{[i;vl] metrics[i;`val]:(),vl;})   / (), keeps val a list (setv would otherwise store an atom)
 tally:{[i;vl] metrics[i;`total]+:`float$vl; metrics[i;`cnt]+:1;}
-updHist:{[mm;i;vl;op] tally[i;vl]; d:metrics[i;`val]; metrics[i;`val]:d+vl<=key d;}
+updHist:{[mm;i;vl] tally[i;vl]; d:metrics[i;`val]; metrics[i;`val]:d+vl<=key d;}
 // a summary keeps its last cacheLength+1 observations (what the earlier copy-then-append kept) in a
 // ring: append until it is full, then overwrite the oldest in place. instances[] restores the order.
-updSumm:{[mm;i;vl;op]
+updSumm:{[mm;i;vl]
     c:metrics[i;`cnt]; tally[i;vl];
     $[c<r:1+0|first mm`cacheLength; metrics[i;`val],:`float$vl; metrics[i;`val;c mod r]:`float$vl];
     }
-updFns:`counter`gauge`histogram`summary!(updVal;updVal;updHist;updSumm)
 
 // generic metric upd for all mtypes - init new instance before operation (non-existent)
 updMetric:{[met;vl;lbl;op]
     mmeta:getMetric[met];
     lbl:validateLabels[mmeta;lbl];
-    mtype:first mmeta`mtype;
-    validateOp[mtype;op;vl];
+    validateOp[mtype:first mmeta`mtype;op;vl];
     if[null i:rowOf[met;lbl]; initMetricVals[mmeta;lbl]; i:rowOf[met;lbl]];
-    updFns[mtype][mmeta;i;vl;op];
+    $[`summary~mtype; updSumm[mmeta;i;vl]; `histogram~mtype; updHist[mmeta;i;vl]; opFns[op][i;vl]];
     }
 
 // projections for methods
-decr:{updMetric[x;y;z;-]}; incr:{updMetric[x;y;z;+]}; setv:{updMetric[x;y;z;:]}; obs:{updMetric[x;y;z;`]}; inc:incr[;1;]; dec:decr[;1;]
+decr:{updMetric[x;y;z;`decr]}; incr:{updMetric[x;y;z;`incr]}; setv:{updMetric[x;y;z;`setv]}; obs:{updMetric[x;y;z;`obs]}; inc:incr[;1;]; dec:decr[;1;]
 
 // -------------------------------------------------------------------------------------- //
 //                                         Serving                                        //
