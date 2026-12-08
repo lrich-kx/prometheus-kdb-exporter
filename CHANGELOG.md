@@ -84,6 +84,10 @@ include their effect:
 
 ### Changed
 
+- Cheaper updates. `inc`/`setv`/`obs` find their instance through an index instead of scanning the
+  instance table, and a summary keeps its window in a ring buffer instead of copying it on every
+  observation. Output and errors are unchanged; `metrics[]` still lists a summary window oldest
+  first. Summary observations are stored as floats.
 - `kdb_syms_total` and `kdb_syms_memory_bytes` are gauges (were counters).
 - `examples/` refreshed for the module: `examples/exporter.q` defaults runner, updated
   `kdb_user_example.q`, newer Prometheus/Grafana images, dashboard panels for removed metrics dropped.

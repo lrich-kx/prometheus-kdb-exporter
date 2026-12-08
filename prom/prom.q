@@ -100,6 +100,12 @@ initMetricVals:{[mmeta;labels]
     rows[metric]:rows[metric],'(labels;i);
     }
 
+// the instance table as metrics[] returns it: each summary window in observation order, oldest first
+instances:{
+    if[not count s:where `summary=(t:metrics)`mtype; :t];
+    @[t;`val;@[;s;:;{$[count y;(x mod count y) rotate y;y]}'[t[`cnt]s;t[`val]s]]]
+    }
+
 getMetric:{[metric] if[(null metric) or not metric in key mdef;'"metric not found"];mdef metric}
 
 // init a new instance of a metric
@@ -114,7 +120,12 @@ initMetric:{[met;labels]
 updVal:{[mm;i;vl;op] metrics[i;`val]:(),op[metrics[i;`val];vl];}   / (), keeps val a list for every op (: would otherwise store an atom)
 tally:{[i;vl] metrics[i;`total]+:`float$vl; metrics[i;`cnt]+:1;}
 updHist:{[mm;i;vl;op] tally[i;vl]; d:metrics[i;`val]; metrics[i;`val]:d+vl<=key d;}
-updSumm:{[mm;i;vl;op] tally[i;vl]; metrics[i;`val]:sublist[neg first mm`cacheLength;metrics[i;`val]],vl;}
+// a summary keeps its last cacheLength+1 observations (what the earlier copy-then-append kept) in a
+// ring: append until it is full, then overwrite the oldest in place. instances[] restores the order.
+updSumm:{[mm;i;vl;op]
+    c:metrics[i;`cnt]; tally[i;vl];
+    $[c<r:1+0|first mm`cacheLength; metrics[i;`val],:`float$vl; metrics[i;`val;c mod r]:`float$vl];
+    }
 updFns:`counter`gauge`histogram`summary!(updVal;updVal;updHist;updSumm)
 
 // generic metric upd for all mtypes - init new instance before operation (non-existent)

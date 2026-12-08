@@ -8,6 +8,7 @@ prom:use`prom
 .t.e:{if[not value x;-1 x]}
 
 prom.create([name:`c_total;mtype:`counter;help:"a counter";init:`]);
+t)(enlist enlist 0)~exec val from prom.metrics[]           / a lone counter: val stays a list of lists
 prom.create([name:`g;mtype:`gauge;help:"a gauge";labels:`host]);
 prom.create([name:`h_seconds;mtype:`histogram;help:"a histogram";labels:`method`code;buckets:.1 .5 1]);
 prom.create([name:`s_seconds;mtype:`summary;help:"a summary";quantiles:.1 .5 .9;cacheLength:5;init:`]);
