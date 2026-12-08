@@ -11,5 +11,11 @@ prom.enableInstHdlr`pg;
 s:prom.serve[]
 t)0<count ss[s;"kdb_sync_histogram_seconds_bucket{le=\"0.0001\"}"]
 t)0=count ss[s;"kdb_sync_histogram_seconds_bucket{le=\"0.25\"}"]
+// the default pg hooks count a sync request once and observe its duration once in each duration metric
+/ (a query of some us: .z.p ticks in us, and a request timed at 0 would be rejected by obs)
+pgn:{m:prom.metrics[]; (exec first first val from m where metric=`kdb_sync_total),{[m;x] exec first cnt from m where metric=x}[m] each `kdb_sync_histogram_seconds`kdb_sync_summary_seconds}
+n0:pgn[]
+t)4999950000=.z.pg "sum til 100000"
+t)(n0+1)~pgn[]
 -1"buckets.q done";
 exit 0
