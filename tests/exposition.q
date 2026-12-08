@@ -65,6 +65,13 @@ prom.create([name:`h_seconds;mtype:`histogram;help:"recreated";labels:`method`co
 prom.init[`g;([host:`c])];
 upto 3
 
+/ many instances of one counter and one gauge, with symbol and string label values, long and float values
+prom.create([name:`many_total;mtype:`counter;help:"many label sets";labels:`id`kind]);
+prom.create([name:`many_g;mtype:`gauge;help:"many label sets";labels:enlist`id]);
+{prom.incr[`many_total;1+x mod 7;([id:`$"i",string x;kind:$[x mod 2;"odd";`even]])]} each til 200;
+{prom.setv[`many_g;$[x mod 3;x%8;x];([id:string x])]} each til 200;
+out,:enlist "## many instances\n",prom.serve[];
+
 golden:`$":tests/exposition.golden"
 txt:"\n" vs "\n" sv out
 if[`regen in `$1_'.z.x; golden 0: txt; -1"wrote ",1_string golden; exit 0]

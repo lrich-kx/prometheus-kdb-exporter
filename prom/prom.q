@@ -200,9 +200,19 @@ fmtMetric:{[data];
         ];
     }
 
+// counters and gauges: one line per instance, built for all of a metric's instances at once
+fmtScalar:{[t]
+    pre:"{",/:string[l:t`label],\:"} ";
+    pre[w]:count[w:where null l]#enlist" ";
+    string[first t`metric],/:pre,'string first each t`val
+    }
+
 // write all metrics to a servable string
 // for each metric, fmt each submetric (i.e. each label) - for a single metric there can be multiple row values, one per label set and add the header
-writeMetric:{[met] "\n" sv writeHdr[met],raze fmtMetric each select from .z.M.metrics where metric=met}
+writeMetric:{[met]
+    t:select from .z.M.metrics where metric=met;
+    "\n" sv writeHdr[met],$[(first t`mtype) in `gauge`counter; fmtScalar t; raze fmtMetric each t]
+    }
 serve:{runCollectors[]; if[not count mets:distinct exec metric from .z.M.metrics;:""]; ("\n" sv writeMetric each mets),"\n"};   / exposition format requires a terminating newline
 
 // -------------------------------------------------------------------------------------- //
