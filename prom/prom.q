@@ -67,8 +67,9 @@ validateLabels:{[mmeta;labels]
        useLabels:`labels in key mmeta;
        $[useLabels;if[`~labels;'"labels required"];$[not `~labels;'"labels not accepted";:`]];
        lkeys:raze mmeta`labels;
-       if[count key[labels] except lkeys;'"label keys not found"];
-       if[count lkeys except key labels;'"missing labels"];
+       if[not lkeys~key labels;          / keys given in definition order cannot fail either check
+           if[count key[labels] except lkeys;'"label keys not found"];
+           if[count lkeys except key labels;'"missing labels"]];
        :makeLabel[raze[lkeys]!labels@lkeys]; // order labels naming as per creation order
        }
 
