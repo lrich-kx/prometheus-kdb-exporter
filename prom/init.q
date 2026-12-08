@@ -7,7 +7,7 @@
 // public functions
 export:([
     create;inc;incr;dec;decr;setv;obs;del;init:initMetric;  // methods
-    metrics:{metrics};metricMeta:{metricMeta};             // current metrics
+    metrics:{instances[]};metricMeta:{metricMeta};             // current metrics
     overLoadHdlr;                                          // overload a handler
     enableInstHdlr;overRideInstHdlr;                       // enable and customize default metrics 
     addCollector;delCollector;collectors;                  // collectors run on every serve

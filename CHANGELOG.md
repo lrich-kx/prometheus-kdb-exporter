@@ -84,6 +84,12 @@ include their effect:
 
 ### Changed
 
+- Cheaper updates and scrapes. `inc`/`setv`/`obs` find their instance through an index instead of
+  scanning the instance table, check the operation by table lookup, and a summary keeps its window in
+  a ring buffer instead of copying it on every observation; an instrumented `.z.pg` costs ~12 us over
+  `value` instead of ~50 us. `serve[]` formats a metric's counter and gauge lines in one pass (a scrape
+  of 8000 label sets: ~16 ms to ~4 ms). Output and errors are unchanged; `metrics[]` still lists a
+  summary window oldest first. Summary observations are stored as floats.
 - `kdb_syms_total` and `kdb_syms_memory_bytes` are gauges (were counters).
 - `examples/` refreshed for the module: `examples/exporter.q` defaults runner, updated
   `kdb_user_example.q`, newer Prometheus/Grafana images, dashboard panels for removed metrics dropped.
@@ -101,6 +107,9 @@ include their effect:
 
 ### Fixed
 
+- `obs` accepts 0. A request timed at 0 ns (possible in-process, where `.z.p` ticks in microseconds)
+  made the default `after_*` hook throw "value argument must be > 0", failing the wrapped handler.
+  A negative observation is rejected with "observation must be >= 0".
 - Summary quantile label is `quantile=` (pre-release module builds emitted the non-standard `percentile=`).
 - Histogram bucket series are named `<metric>_bucket`, so `histogram_quantile` can use them (they
   carried the bare metric name, which Prometheus does not read as a histogram).

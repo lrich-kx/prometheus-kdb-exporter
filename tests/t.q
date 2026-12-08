@@ -35,6 +35,18 @@ t)0=.[prom.dec; (`metric_A;`); 0]
 prom.decr[`metric_C;5;`];
 t)10=first exec first val from prom.metrics[] where metric=`metric_C
 
+// label keys in any order address one instance, named in definition order
+prom.create([name:`metric_L;mtype:`counter;help:"labels";labels:`a`b]);
+prom.inc[`metric_L;([a:`x;b:`y])]; prom.inc[`metric_L;([b:`y;a:`x])];
+t)(enlist`$"a=\"x\",b=\"y\"")~exec label from prom.metrics[] where metric=`metric_L
+t)(enlist 2)~exec first val from prom.metrics[] where metric=`metric_L
+prom.del`metric_L
+
+// an observation may be 0 (a request timed at 0 ns on a coarse clock), not negative
+t)(::)~@[prom.obs[`metric_D;0;];([method:"GET";status:"200";handler:"/summ"]);{x}]
+t)"observation must be >= 0"~@[prom.obs[`metric_D;-1;];([method:"GET";status:"200";handler:"/summ"]);{x}]
+t)"value argument must be > 0"~@[prom.incr[`metric_A;0;];`;{x}]
+
 // serving format (Prometheus text exposition)
 prom.obs[`metric_D;0.2;([method:"GET";status:"200";handler:"/summ"])]
 prom.obs[`metric_B;0.2;([method:"GET";status:"200";handler:"/hist"])]

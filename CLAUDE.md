@@ -31,6 +31,9 @@ prometheus-kdb-exporter/
 │   ├── prom.q                 ← metric model, validation, update APIs, serving, overLoadHdlr
 │   └── evhdlr.q               ← default metrics and the .z.* wrappers/hooks, enableInstHdlr
 ├── tests/t.q                  ← `t)` assertion suite; run from the repo root with QPATH=$PWD
+├── tests/buckets.q            ← request-bucket config (needs a fresh process)
+├── tests/exposition.q         ← pins served text, instance table and errors to exposition.golden
+├── bench/bench.q              ← us/op of inc, obs and the instrumented .z.pg
 ├── docs/
 │   ├── reference.md           ← prom.* API reference (argument tables + verified sample output)
 │   ├── event-handlers.md      ← enableInstHdlr / overRideInstHdlr / overLoadHdlr, default metric table
@@ -57,6 +60,11 @@ prometheus-kdb-exporter/
   `enableInstHdlr` `overRideInstHdlr` `serve`. Adding, removing or changing the signature of any of these
   is a contract change: update [docs/reference.md](docs/reference.md), add a CHANGELOG entry, and say
   so in the commit message.
+- **The instance table has lookups that must stay in step with it.** `mdef` (definition per metric,
+  set by `create`), `rows` (label strings and row numbers per metric, `` `u# ``) and the summary rings
+  (`val` holds the last `cacheLength+1` observations in write order, oldest at `cnt mod` its size) are
+  maintained by `create`, `initMetricVals` and `del`/`reindex`. Code that adds or removes rows any other
+  way breaks every later update. `metrics[]` returns `instances[]`, which puts the rings back in order.
 - **Keep the two-file split.** `prom.q` owns the metric table, validation, update paths and the text
   serialiser. `evhdlr.q` owns the default metric definitions, the handler wrappers and the hook
   functions. Default metrics are created only when `enableInstHdlr` is first called, never at load.
@@ -107,6 +115,11 @@ Landmines we have stepped on here. Check the list before "simplifying" the code 
 - **A missing trailing newline in the served text is invisible in most tests.** Writing `serve[]` to a
   file with `0:` adds one; the HTTP response does not. `promtool` rejects it with "unexpected end of
   input stream". Always validate over a real `curl`.
+- **`update ... from .z.M.metrics` amends the stored table in place** (it names the table) and returns
+  the name; to return a modified copy, update a local (`t:metrics; update ... from t`).
+- **Assigning dictionaries into a dictionary whose values are all dictionaries collapses it to a
+  table**, and the next one with different keys fails with `'mismatch`. `mdef` and `collectorFns` start
+  with a null-symbol sentinel for that reason; an unknown name then finds the sentinel `(::)`.
 - **q is right-to-left.** `i+1 >= n` is `i + (1 >= n)`. Parenthesise compound expressions.
 
 ## Testing
@@ -115,6 +128,11 @@ Landmines we have stepped on here. Check the list before "simplifying" the code 
 # unit/integration assertions - silent output and exit 0 means pass
 QPATH=$PWD q tests/t.q -q </dev/null
 QPATH=$PWD q tests/buckets.q -q </dev/null   # bucket config needs a fresh process
+QPATH=$PWD q tests/exposition.q -q </dev/null  # output identical to tests/exposition.golden
+# (regenerate the golden file with -regen only for an intended output change, and review the diff)
+
+# per-call cost of the update path; re-run before and after touching prom.q/evhdlr.q
+QPATH=$PWD q bench/bench.q -q </dev/null
 
 # exposition format, over real HTTP
 QPATH=$PWD q examples/exporter.q -p 8080 &

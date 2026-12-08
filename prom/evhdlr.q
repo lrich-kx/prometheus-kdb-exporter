@@ -122,29 +122,31 @@ on_wc:{[msg]
 // for each before
 // - increment qry counter
 // - return timestamp
-before:{[met;msg] inc[`$"kdb_",met,"_total";`]; .z.p};
+before:{[cntr;msg] inc[cntr;`]; .z.p};
 
 // for each after
 // - determine duration
 // - add duration to summary and history observations
-after:{[met;tmp;msg;res]
+after:{[hist;summ;tmp;msg;res]
       tm:(10e-10)*.z.p-tmp;
-      obs[`$"kdb_",met,"_histogram_seconds";tm;`];
-      obs[`$"kdb_",met,"_summary_seconds";tm;`];};
+      obs[hist;tm;`];
+      obs[summ;tm;`];};
 
-// programmatically define before/afters for each handler
-before_pg:before"sync"
-after_pg :after"sync"
-before_ps:before"async"
-after_ps :after"async"
-before_ph:before"http_get"
-after_ph :after"http_get"
-before_pp:before"http_post"
-after_pp :after"http_post"
-before_ws:before"ws"
-after_ws :after"ws"
-before_ts:before"ts"
-after_ts :after"ts"
+// programmatically define before/afters for each handler, the metric names built once here
+beforeOf:{before`$"kdb_",x,"_total"}
+afterOf:{after . `$"kdb_",/:x,/:("_histogram_seconds";"_summary_seconds")}
+before_pg:beforeOf"sync"
+after_pg :afterOf"sync"
+before_ps:beforeOf"async"
+after_ps :afterOf"async"
+before_ph:beforeOf"http_get"
+after_ph :afterOf"http_get"
+before_pp:beforeOf"http_post"
+after_pp :afterOf"http_post"
+before_ws:beforeOf"ws"
+after_ws :afterOf"ws"
+before_ts:beforeOf"ts"
+after_ts :afterOf"ts"
 
 // -------------------------------------------------------------------------------------- //
 //                                  Configure/Override APIS                                //
