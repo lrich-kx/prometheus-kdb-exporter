@@ -105,6 +105,9 @@ include their effect:
 
 ### Fixed
 
+- `obs` accepts 0. A request timed at 0 ns (possible in-process, where `.z.p` ticks in microseconds)
+  made the default `after_*` hook throw "value argument must be > 0", failing the wrapped handler.
+  A negative observation is rejected with "observation must be >= 0".
 - Summary quantile label is `quantile=` (pre-release module builds emitted the non-standard `percentile=`).
 - Histogram bucket series are named `<metric>_bucket`, so `histogram_quantile` can use them (they
   carried the bare metric name, which Prometheus does not read as a histogram).

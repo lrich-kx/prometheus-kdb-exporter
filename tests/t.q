@@ -42,6 +42,11 @@ t)(enlist`$"a=\"x\",b=\"y\"")~exec label from prom.metrics[] where metric=`metri
 t)(enlist 2)~exec first val from prom.metrics[] where metric=`metric_L
 prom.del`metric_L
 
+// an observation may be 0 (a request timed at 0 ns on a coarse clock), not negative
+t)(::)~@[prom.obs[`metric_D;0;];([method:"GET";status:"200";handler:"/summ"]);{x}]
+t)"observation must be >= 0"~@[prom.obs[`metric_D;-1;];([method:"GET";status:"200";handler:"/summ"]);{x}]
+t)"value argument must be > 0"~@[prom.incr[`metric_A;0;];`;{x}]
+
 // serving format (Prometheus text exposition)
 prom.obs[`metric_D;0.2;([method:"GET";status:"200";handler:"/summ"])]
 prom.obs[`metric_B;0.2;([method:"GET";status:"200";handler:"/hist"])]

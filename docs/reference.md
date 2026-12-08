@@ -260,7 +260,7 @@ prom.obs[metric;val;labels]
 | name   | required | type               | default | example                                                | description                                                                |
 | ------ | -------- | ------------------ | ------- | ------------------------------------------------------ | -------------------------------------------------------------------------- |
 | metric | yes      | symbol             | N/A     | kdb_metric                                             | name of metric to update                                                   |
-| val    | yes      | numeric            | N/A     | 0.2                                                    | observed value; must be > 0                                                |
+| val    | yes      | numeric            | N/A     | 0.2                                                    | observed value; must be >= 0                                               |
 | labels | yes      | symbol **OR** dict | N/A     | ([method:"GET";status:"200";handler:"/home"]) **OR** ` | dict keys must match the label keys given at create. For no labels use `   |
 
 Available on `histogram` and `summary` only. The instance is initialized if it does not exist yet.

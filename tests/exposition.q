@@ -37,7 +37,7 @@ upto:{[k]
 upto 0; upto 1; upto 2; upto 2; upto 1; upto 1; upto 5; upto 7
 
 / validation errors, and a rejected update leaves no trace
-err:{[f;a] .[f;a;{x}]}
+err:{[f;a] $[10h=type r:.[f;a;{x}];r;"ok"]}         / the message, or ok when the call succeeds
 errs:(
     err[prom.inc;(`nope;`)];
     err[prom.inc;(`g;`)];

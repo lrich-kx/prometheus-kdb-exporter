@@ -58,7 +58,8 @@ opErr:{x!{[m] ops!{[m;o] @[{opRule[x;y];""}m;o;::]}[m] each "+-: "} each x}`coun
 
 // validate operation
 validateOp:{[mtype;op;vl]
-    if[(not `setv~op) and vl<=0;'"value argument must be > 0"];
+    $[`obs~op; if[vl<0;'"observation must be >= 0"];   / 0 is a valid observation, e.g. a request timed at 0 ns
+      (not `setv~op) and vl<=0; '"value argument must be > 0"];
     if[count e:opErr[mtype;op];'e];
     }
 
