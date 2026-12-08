@@ -33,6 +33,10 @@ Request-duration buckets<br>
 [`prom.setRequestBuckets`](#promsetrequestbuckets)  Set the default instrumentation's histogram buckets<br>
 [`prom.requestBuckets`](#promrequestbuckets)        Current request-duration buckets
 
+Request-duration summaries<br>
+[`prom.setRequestSummaries`](#promsetrequestsummaries)  Turn the default instrumentation's summaries on or off<br>
+[`prom.requestSummaries`](#promrequestsummaries)        Whether the request-duration summaries are on
+
 Instrument event handlers<br>
 [`prom.enableInstHdlr`](event-handlers.md#promenableinsthdlr), [`prom.overRideInstHdlr`](event-handlers.md#promoverrideinsthdlr), [`prom.overLoadHdlr`](event-handlers.md#promoverloadhdlr) are documented in [event-handlers.md](event-handlers.md).
 
@@ -55,7 +59,7 @@ QPATH=/path/to/prometheus-kdb-exporter q -p 8080
 q)prom:use`prom
 NOTE: setting .z.ph for /metrics
 q)key prom
-`create`inc`incr`dec`decr`setv`obs`del`init`metrics`metricMeta`overLoadHdlr`enableInstHdlr`overRideInstHdlr`addCollector`delCollector`collectors`setRequestBuckets`requestBuckets`serve
+`create`inc`incr`dec`decr`setv`obs`del`init`metrics`metricMeta`overLoadHdlr`enableInstHdlr`overRideInstHdlr`addCollector`delCollector`collectors`setRequestBuckets`requestBuckets`setRequestSummaries`requestSummaries`serve
 ```
 
 Loading the module replaces `.z.ph` so that `GET /metrics` returns [`prom.serve[]`](#promserve). Any `.z.ph` already defined is preserved and called for every other path.
@@ -71,6 +75,7 @@ Read from the environment when the module loads.
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `METRICS_ENDPOINT` | `metrics` | HTTP path served by `.z.ph`, i.e. `http://host:port/metrics`. Set without a leading slash.                                 |
 | `PROM_REQUEST_BUCKETS` | `.25,.5,1,5,10` | comma-separated upper bounds (seconds) for the default instrumentation's request-duration histograms; see [`prom.setRequestBuckets`](#promsetrequestbuckets) |
+| `PROM_REQUEST_SUMMARIES` | on | `0` or `false` turns off the default instrumentation's request-duration summaries; see [`prom.setRequestSummaries`](#promsetrequestsummaries) |
 | `CACHELENGTH`      | `100000`  | default window of observations kept per `summary` instance; can be overridden per metric with `cacheLength` in `prom.create` |
 
 ---
@@ -465,4 +470,32 @@ _Current request-duration buckets_
 ```q
 q)prom.requestBuckets[]
 0.0001 0.001 0.01 0.1 1
+```
+
+## `prom.setRequestSummaries`
+
+_Turn the request-duration summaries of the default instrumentation on or off_
+
+```txt
+prom.setRequestSummaries on
+```
+
+| argument | type    | description |
+| -------- | ------- | ----------- |
+| `on`     | boolean | `0b` to leave out the `kdb_*_summary_seconds` metrics; the default is `1b` |
+
+The default instrumentation records each request's duration twice: in a histogram and in a summary. A summary keeps its last `CACHELENGTH` observations and sorts them on every scrape to compute its quantiles; each request also pays for the observation. A process whose dashboards and alerts read the histograms (with `histogram_quantile`) can turn the summaries off: they are then neither created, observed nor served. Prometheus cannot aggregate summary quantiles across instances, which is one reason its guidance prefers histograms. Call it **before** the first [`prom.enableInstHdlr`](event-handlers.md#promenableinsthdlr), which creates the metrics; afterwards it signals. The `PROM_REQUEST_SUMMARIES` environment variable (`0` or `false`) sets the same thing at load.
+
+```q
+q)prom.setRequestSummaries 0b
+q)prom.enableInstHdlr`pg`ph
+```
+
+## `prom.requestSummaries`
+
+_Whether the request-duration summaries are on_
+
+```q
+q)prom.requestSummaries[]
+0b
 ```

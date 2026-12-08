@@ -32,6 +32,7 @@ prometheus-kdb-exporter/
 │   └── evhdlr.q               ← default metrics and the .z.* wrappers/hooks, enableInstHdlr
 ├── tests/t.q                  ← `t)` assertion suite; run from the repo root with QPATH=$PWD
 ├── tests/buckets.q            ← request-bucket config (needs a fresh process)
+├── tests/summaries.q          ← request-summary opt-out (needs a fresh process)
 ├── tests/exposition.q         ← pins served text, instance table and errors to exposition.golden
 ├── bench/bench.q              ← us/op of inc, obs and the instrumented .z.pg
 ├── docs/
@@ -128,6 +129,7 @@ Landmines we have stepped on here. Check the list before "simplifying" the code 
 # unit/integration assertions - silent output and exit 0 means pass
 QPATH=$PWD q tests/t.q -q </dev/null
 QPATH=$PWD q tests/buckets.q -q </dev/null   # bucket config needs a fresh process
+QPATH=$PWD q tests/summaries.q -q </dev/null # summary opt-out needs a fresh process
 QPATH=$PWD q tests/exposition.q -q </dev/null  # output identical to tests/exposition.golden
 # (regenerate the golden file with -regen only for an intended output change, and review the diff)
 

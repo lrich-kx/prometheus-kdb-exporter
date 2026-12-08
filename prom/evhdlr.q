@@ -16,6 +16,18 @@ setRequestBuckets:{[b]
     }
 requestBuckets:{reqBuckets}
 
+// request-duration summaries: on by default. Each keeps a window of observations (CACHELENGTH) that is
+// sorted on every scrape, and each request observes into it, so a process whose dashboards read the
+// histograms can turn them off, before the first enableInstHdlr call: PROM_REQUEST_SUMMARIES=0 or
+// setRequestSummaries 0b. The kdb_*_summary_seconds metrics are then neither created nor served.
+reqSummaries:not any (getenv`PROM_REQUEST_SUMMARIES)~/:(enlist "0";"false")   / ~, not in: in is element-wise on a string
+setRequestSummaries:{[b]
+    if[count activeStacks;'"request summaries must be set before enableInstHdlr"];
+    if[not -1h=type b;'"request summaries must be a boolean"];
+    reqSummaries::b;
+    }
+requestSummaries:{reqSummaries}
+
 // process start (module load), seconds since the unix epoch, a long so serving keeps every digit
 startSecs:`long$(.z.p-1970.01.01D0)div 1000000000
 
@@ -57,12 +69,13 @@ initEvHdlMetrics:{
     create([name:`kdb_ts_histogram_seconds;mtype:`histogram;buckets:bucketList;help:"duration of timer calls";init:`]);
     / summaries
     quantList:(.25 .5 .75);
-    create([name:`kdb_sync_summary_seconds;mtype:`summary;quantiles:quantList; help:"duration of sync requests";init:`]);
-    create([name:`kdb_async_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of async requests";init:`]);
-    create([name:`kdb_http_get_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of http get requests";init:`]);
-    create([name:`kdb_http_post_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of http post requests";init:`]);
-    create([name:`kdb_ws_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of websocket messages";init:`]);
-    create([name:`kdb_ts_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of timer calls";init:`]);
+    if[reqSummaries;
+      create([name:`kdb_sync_summary_seconds;mtype:`summary;quantiles:quantList; help:"duration of sync requests";init:`]);
+      create([name:`kdb_async_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of async requests";init:`]);
+      create([name:`kdb_http_get_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of http get requests";init:`]);
+      create([name:`kdb_http_post_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of http post requests";init:`]);
+      create([name:`kdb_ws_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of websocket messages";init:`]);
+      create([name:`kdb_ts_summary_seconds;mtype:`summary;quantiles:quantList;help:"duration of timer calls";init:`])];
     // memory metrics gauges
     / set on polling
     create([name:`memory_usage_bytes;mtype:`gauge;help:"memory allocated";init:`]);
@@ -130,7 +143,7 @@ before:{[cntr;msg] inc[cntr;`]; .z.p};
 after:{[hist;summ;tmp;msg;res]
       tm:(10e-10)*.z.p-tmp;
       obs[hist;tm;`];
-      obs[summ;tm;`];};
+      if[reqSummaries; obs[summ;tm;`]];};
 
 // programmatically define before/afters for each handler, the metric names built once here
 beforeOf:{before`$"kdb_",x,"_total"}
