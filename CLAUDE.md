@@ -31,6 +31,9 @@ prometheus-kdb-exporter/
 │   ├── prom.q                 ← metric model, validation, update APIs, serving, overLoadHdlr
 │   └── evhdlr.q               ← default metrics and the .z.* wrappers/hooks, enableInstHdlr
 ├── tests/t.q                  ← `t)` assertion suite; run from the repo root with QPATH=$PWD
+├── tests/buckets.q            ← request-bucket config (needs a fresh process)
+├── tests/exposition.q         ← pins served text, instance table and errors to exposition.golden
+├── bench/bench.q              ← us/op of inc, obs and the instrumented .z.pg
 ├── docs/
 │   ├── reference.md           ← prom.* API reference (argument tables + verified sample output)
 │   ├── event-handlers.md      ← enableInstHdlr / overRideInstHdlr / overLoadHdlr, default metric table
@@ -115,6 +118,11 @@ Landmines we have stepped on here. Check the list before "simplifying" the code 
 # unit/integration assertions - silent output and exit 0 means pass
 QPATH=$PWD q tests/t.q -q </dev/null
 QPATH=$PWD q tests/buckets.q -q </dev/null   # bucket config needs a fresh process
+QPATH=$PWD q tests/exposition.q -q </dev/null  # output identical to tests/exposition.golden
+# (regenerate the golden file with -regen only for an intended output change, and review the diff)
+
+# per-call cost of the update path; re-run before and after touching prom.q/evhdlr.q
+QPATH=$PWD q bench/bench.q -q </dev/null
 
 # exposition format, over real HTTP
 QPATH=$PWD q examples/exporter.q -p 8080 &

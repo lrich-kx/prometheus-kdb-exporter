@@ -1,0 +1,480 @@
+## after 0 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 0
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0
+s_seconds{quantile="0.5"} 0
+s_seconds{quantile="0.9"} 0
+s_seconds_sum 0
+s_seconds_count 0
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,0)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;0f;0;())
+01000000b40000006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0002000000635f746f74616c00735f7365636f6e6473000b0002000000636f756e7465720073756d6d617279000b00020000000000090002000000000000000000f87f0000000000000000070002000000000000000000008000000000000000000000020000000700010000000000000000000000000000000000
+
+## after 1 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 1
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.01
+s_seconds{quantile="0.5"} 0.01
+s_seconds{quantile="0.9"} 0.01
+s_seconds_sum 0.01
+s_seconds_count 1
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.33
+sl_seconds{method="GET",quantile="0.5"} 0.33
+sl_seconds{method="GET",quantile="0.75"} 0.33
+sl_seconds_sum{method="GET"} 0.33
+sl_seconds_count{method="GET"} 1
+sl_seconds{method="POST",quantile="0.25"} 0.32
+sl_seconds{method="POST",quantile="0.5"} 0.32
+sl_seconds{method="POST",quantile="0.75"} 0.32
+sl_seconds_sum{method="POST"} 0.32
+sl_seconds_count{method="POST"} 1
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 1
+h_seconds_bucket{method="GET",code="200",le="0.5"} 1
+h_seconds_bucket{method="GET",code="200",le="1"} 1
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 1
+h_seconds_sum{method="GET",code="200"} 0.01
+h_seconds_count{method="GET",code="200"} 1
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 1
+h_seconds_bucket{method="PUT",code="500",le="1"} 1
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 1
+h_seconds_sum{method="PUT",code="500"} 0.5
+h_seconds_count{method="PUT",code="500"} 1
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 0.25
+g{host="b"} 0
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,1)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;0.01;1;,0.01)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";0.33;1;,0.33)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";0.32;1;,0.32)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";0.01;1;(0.1;0.5;1f;0W)!1 1 1 1)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";0.5;1;(0.1;0.5;1f;0W)!0 1 1 1)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,0.25)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,0f)
+01000000b10200006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87f7b14ae47e17a843f1f85eb51b81ed53f7b14ae47e17ad43f7b14ae47e17a843f000000000000e03f000000000000f87f000000000000f87f0700080000000000000000000080010000000000000001000000000000000100000000000000010000000000000001000000000000000000000000000080000000000000008000000800000007000100000001000000000000000900010000007b14ae47e17a843f0900010000001f85eb51b81ed53f0900010000007b14ae47e17ad43f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000010000000000000001000000000000000100000000000000010000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f0700040000000000000000000000010000000000000001000000000000000100000000000000090001000000000000000000d03f0900010000000000000000000000
+
+## after 3 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 3
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.084
+s_seconds{quantile="0.5"} 0.38
+s_seconds{quantile="0.9"} 0.676
+s_seconds_sum 1.14
+s_seconds_count 3
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.195
+sl_seconds{method="GET",quantile="0.5"} 0.33
+sl_seconds{method="GET",quantile="0.75"} 0.515
+sl_seconds_sum{method="GET"} 1.09
+sl_seconds_count{method="GET"} 3
+sl_seconds{method="POST",quantile="0.25"} 0.185
+sl_seconds{method="POST",quantile="0.5"} 0.32
+sl_seconds{method="POST",quantile="0.75"} 0.505
+sl_seconds_sum{method="POST"} 1.06
+sl_seconds_count{method="POST"} 3
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 1
+h_seconds_bucket{method="GET",code="200",le="0.5"} 2
+h_seconds_bucket{method="GET",code="200",le="1"} 3
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 3
+h_seconds_sum{method="GET",code="200"} 1.14
+h_seconds_count{method="GET",code="200"} 3
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 3
+h_seconds_bucket{method="PUT",code="500",le="1"} 3
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 3
+h_seconds_sum{method="PUT",code="500"} 1.5
+h_seconds_count{method="PUT",code="500"} 3
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 0.75
+g{host="b"} 2
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,3)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;1.14;3;0.01 0.38 0.75)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";1.09;3;0.33 0.7 0.06)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";1.06;3;0.32 0.69 0.05)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";1.14;3;(0.1;0.5;1f;0W)!1 2 3 3)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";1.5;3;(0.1;0.5;1f;0W)!0 3 3 3)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,0.75)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,2f)
+01000000e10200006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87f3e0ad7a3703df23f713d0ad7a370f13ff6285c8fc2f5f03f3e0ad7a3703df23f000000000000f83f000000000000f87f000000000000f87f0700080000000000000000000080030000000000000003000000000000000300000000000000030000000000000003000000000000000000000000000080000000000000008000000800000007000100000003000000000000000900030000007b14ae47e17a843f52b81e85eb51d83f000000000000e83f0900030000001f85eb51b81ed53f676666666666e63fb81e85eb51b8ae3f0900030000007b14ae47e17ad43f15ae47e17a14e63f9a9999999999a93f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000010000000000000002000000000000000300000000000000030000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f0700040000000000000000000000030000000000000003000000000000000300000000000000090001000000000000000000e83f0900010000000000000000000040
+
+## after 5 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 5
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.05
+s_seconds{quantile="0.5"} 0.38
+s_seconds{quantile="0.9"} 0.642
+s_seconds_sum 1.73
+s_seconds_count 5
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.3375
+sl_seconds{method="GET",quantile="0.5"} 0.565
+sl_seconds{method="GET",quantile="0.75"} 0.725
+sl_seconds_sum{method="GET"} 2.32
+sl_seconds_count{method="GET"} 5
+sl_seconds{method="POST",quantile="0.25"} 0.3275
+sl_seconds{method="POST",quantile="0.5"} 0.555
+sl_seconds{method="POST",quantile="0.75"} 0.715
+sl_seconds_sum{method="POST"} 2.27
+sl_seconds_count{method="POST"} 5
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 1
+h_seconds_bucket{method="GET",code="200",le="0.5"} 4
+h_seconds_bucket{method="GET",code="200",le="1"} 5
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 5
+h_seconds_sum{method="GET",code="200"} 1.73
+h_seconds_count{method="GET",code="200"} 5
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 5
+h_seconds_bucket{method="PUT",code="500",le="1"} 5
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 5
+h_seconds_sum{method="PUT",code="500"} 2.5
+h_seconds_count{method="PUT",code="500"} 5
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 1.25
+g{host="b"} 4
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,5)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;1.73;5;0.01 0.38 0.75 0.11 0.48)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";2.32;5;0.7 0.06 0.43 0.8)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";2.27;5;0.69 0.05 0.42 0.79)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";1.73;5;(0.1;0.5;1f;0W)!1 4 5 5)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";2.5;5;(0.1;0.5;1f;0W)!0 5 5 5)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,1.25)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,4f)
+01000000010300006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87faf47e17a14aefb3f90c2f5285c8f0240295c8fc2f5280240af47e17a14aefb3f0000000000000440000000000000f87f000000000000f87f0700080000000000000000000080050000000000000005000000000000000500000000000000050000000000000005000000000000000000000000000080000000000000008000000800000007000100000005000000000000000900050000007b14ae47e17a843f52b81e85eb51d83f000000000000e83f295c8fc2f528bc3fb81e85eb51b8de3f090004000000676666666666e63fb81e85eb51b8ae3f85eb51b81e85db3f9a9999999999e93f09000400000015ae47e17a14e63f9a9999999999a93fe17a14ae47e1da3f48e17a14ae47e93f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000010000000000000004000000000000000500000000000000050000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f0700040000000000000000000000050000000000000005000000000000000500000000000000090001000000000000000000f43f0900010000000000000000001040
+
+## after 6 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 6
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.06
+s_seconds{quantile="0.5"} 0.43
+s_seconds{quantile="0.9"} 0.8
+s_seconds_sum 2.58
+s_seconds_count 6
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.135
+sl_seconds{method="GET",quantile="0.5"} 0.295
+sl_seconds{method="GET",quantile="0.75"} 0.5225
+sl_seconds_sum{method="GET"} 2.48
+sl_seconds_count{method="GET"} 6
+sl_seconds{method="POST",quantile="0.25"} 0.125
+sl_seconds{method="POST",quantile="0.5"} 0.285
+sl_seconds{method="POST",quantile="0.75"} 0.5125
+sl_seconds_sum{method="POST"} 2.42
+sl_seconds_count{method="POST"} 6
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 1
+h_seconds_bucket{method="GET",code="200",le="0.5"} 4
+h_seconds_bucket{method="GET",code="200",le="1"} 6
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 6
+h_seconds_sum{method="GET",code="200"} 2.58
+h_seconds_count{method="GET",code="200"} 6
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 6
+h_seconds_bucket{method="PUT",code="500",le="1"} 6
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 6
+h_seconds_sum{method="PUT",code="500"} 3
+h_seconds_count{method="PUT",code="500"} 6
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 1.5
+g{host="b"} 5
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,6)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;2.58;6;0.01 0.38 0.75 0.11 0.48 0.85)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";2.48;6;0.06 0.43 0.8 0.16)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";2.42;6;0.05 0.42 0.79 0.15)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";2.58;6;(0.1;0.5;1f;0W)!1 4 6 6)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";3f;6;(0.1;0.5;1f;0W)!0 6 6 6)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,1.5)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,5f)
+01000000090300006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87fa4703d0ad7a30440d8a3703d0ad703405c8fc2f5285c0340a4703d0ad7a304400000000000000840000000000000f87f000000000000f87f0700080000000000000000000080060000000000000006000000000000000600000000000000060000000000000006000000000000000000000000000080000000000000008000000800000007000100000006000000000000000900060000007b14ae47e17a843f52b81e85eb51d83f000000000000e83f295c8fc2f528bc3fb81e85eb51b8de3f333333333333eb3f090004000000b81e85eb51b8ae3f85eb51b81e85db3f9a9999999999e93f7b14ae47e17ac43f0900040000009a9999999999a93fe17a14ae47e1da3f48e17a14ae47e93f333333333333c33f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000010000000000000004000000000000000600000000000000060000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f0700040000000000000000000000060000000000000006000000000000000600000000000000090001000000000000000000f83f0900010000000000000000001440
+
+## after 7 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 7
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.16
+s_seconds{quantile="0.5"} 0.43
+s_seconds{quantile="0.9"} 0.8
+s_seconds_sum 2.79
+s_seconds_count 7
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.3625
+sl_seconds{method="GET",quantile="0.5"} 0.48
+sl_seconds{method="GET",quantile="0.75"} 0.5975
+sl_seconds_sum{method="GET"} 3.01
+sl_seconds_count{method="GET"} 7
+sl_seconds{method="POST",quantile="0.25"} 0.3525
+sl_seconds{method="POST",quantile="0.5"} 0.47
+sl_seconds{method="POST",quantile="0.75"} 0.5875
+sl_seconds_sum{method="POST"} 2.94
+sl_seconds_count{method="POST"} 7
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 1
+h_seconds_bucket{method="GET",code="200",le="0.5"} 5
+h_seconds_bucket{method="GET",code="200",le="1"} 7
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 7
+h_seconds_sum{method="GET",code="200"} 2.79
+h_seconds_count{method="GET",code="200"} 7
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 7
+h_seconds_bucket{method="PUT",code="500",le="1"} 7
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 7
+h_seconds_sum{method="PUT",code="500"} 3.5
+h_seconds_count{method="PUT",code="500"} 7
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 1.75
+g{host="b"} 6
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,7)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;2.79;7;0.38 0.75 0.11 0.48 0.85 0.21)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";3.01;7;0.43 0.8 0.16 0.53)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";2.94;7;0.42 0.79 0.15 0.52)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";2.79;7;(0.1;0.5;1f;0W)!1 5 7 7)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";3.5;7;(0.1;0.5;1f;0W)!0 7 7 7)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,1.75)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,6f)
+01000000090300006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87f52b81e85eb51064016ae47e17a14084085eb51b81e85074052b81e85eb5106400000000000000c40000000000000f87f000000000000f87f07000800000000000000000000800700000000000000070000000000000007000000000000000700000000000000070000000000000000000000000000800000000000000080000008000000070001000000070000000000000009000600000052b81e85eb51d83f000000000000e83f295c8fc2f528bc3fb81e85eb51b8de3f333333333333eb3fe17a14ae47e1ca3f09000400000085eb51b81e85db3f9a9999999999e93f7b14ae47e17ac43ff6285c8fc2f5e03f090004000000e17a14ae47e1da3f48e17a14ae47e93f333333333333c33fa4703d0ad7a3e03f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000010000000000000005000000000000000700000000000000070000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f0700040000000000000000000000070000000000000007000000000000000700000000000000090001000000000000000000fc3f0900010000000000000000001840
+
+## after 12 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 12
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.125
+s_seconds{quantile="0.5"} 0.445
+s_seconds{quantile="0.9"} 0.815
+s_seconds_sum 5.35
+s_seconds_count 12
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.335
+sl_seconds{method="GET",quantile="0.5"} 0.495
+sl_seconds{method="GET",quantile="0.75"} 0.7225
+sl_seconds_sum{method="GET"} 6.16
+sl_seconds_count{method="GET"} 12
+sl_seconds{method="POST",quantile="0.25"} 0.325
+sl_seconds{method="POST",quantile="0.5"} 0.485
+sl_seconds{method="POST",quantile="0.75"} 0.7125
+sl_seconds_sum{method="POST"} 6.04
+sl_seconds_count{method="POST"} 12
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 2
+h_seconds_bucket{method="GET",code="200",le="0.5"} 7
+h_seconds_bucket{method="GET",code="200",le="1"} 12
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 12
+h_seconds_sum{method="GET",code="200"} 5.35
+h_seconds_count{method="GET",code="200"} 12
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 12
+h_seconds_bucket{method="PUT",code="500",le="1"} 12
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 12
+h_seconds_sum{method="PUT",code="500"} 6
+h_seconds_count{method="PUT",code="500"} 12
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 3
+g{host="b"} 11
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,12)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;5.35;12;0.21 0.58 0.95 0.31 0.68 0.04)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";6.16;12;0.26 0.63 1 0.36)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";6.04;12;0.25 0.62 0.99 0.35)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";5.35;12;(0.1;0.5;1f;0W)!2 7 12 12)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";6f;12;(0.1;0.5;1f;0W)!0 12 12 12)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,3f)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,11f)
+01000000090300006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87f6666666666661540a5703d0ad7a31840295c8fc2f528184066666666666615400000000000001840000000000000f87f000000000000f87f07000800000000000000000000800c000000000000000c000000000000000c000000000000000c000000000000000c00000000000000000000000000008000000000000000800000080000000700010000000c00000000000000090006000000e17a14ae47e1ca3f8fc2f5285c8fe23f676666666666ee3fd7a3703d0ad7d33fc3f5285c8fc2e53f7b14ae47e17aa43f090004000000a4703d0ad7a3d03f295c8fc2f528e43f000000000000f03f0ad7a3703d0ad73f090004000000000000000000d03fd7a3703d0ad7e33fae47e17a14aeef3f676666666666d63f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000020000000000000007000000000000000c000000000000000c0000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f07000400000000000000000000000c000000000000000c000000000000000c0000000000000009000100000000000000000008400900010000000000000000002640
+
+## after 19 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 19
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.19
+s_seconds{quantile="0.5"} 0.56
+s_seconds{quantile="0.9"} 0.83
+s_seconds_sum 8.92
+s_seconds_count 19
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.4675
+sl_seconds{method="GET",quantile="0.5"} 0.695
+sl_seconds{method="GET",quantile="0.75"} 0.855
+sl_seconds_sum{method="GET"} 9.95
+sl_seconds_count{method="GET"} 19
+sl_seconds{method="POST",quantile="0.25"} 0.4575
+sl_seconds{method="POST",quantile="0.5"} 0.685
+sl_seconds{method="POST",quantile="0.75"} 0.845
+sl_seconds_sum{method="POST"} 9.76
+sl_seconds_count{method="POST"} 19
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 2
+h_seconds_bucket{method="GET",code="200",le="0.5"} 10
+h_seconds_bucket{method="GET",code="200",le="1"} 19
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 19
+h_seconds_sum{method="GET",code="200"} 8.92
+h_seconds_count{method="GET",code="200"} 19
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 19
+h_seconds_bucket{method="PUT",code="500",le="1"} 19
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 19
+h_seconds_sum{method="PUT",code="500"} 9.5
+h_seconds_count{method="PUT",code="500"} 19
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 4.75
+g{host="b"} 18
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,19)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;8.92;19;0.78 0.14 0.51 0.88 0.24 0.61)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";9.95;19;0.83 0.19 0.56 0.93)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";9.76;19;0.82 0.18 0.55 0.92)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";8.92;19;(0.1;0.5;1f;0W)!2 10 19 19)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";9.5;19;(0.1;0.5;1f;0W)!0 19 19 19)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,4.75)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,18f)
+01000000090300006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0008000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300685f7365636f6e647300685f7365636f6e647300670067000b0008000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900686973746f6772616d00686973746f6772616d006761756765006761756765000b000800000000006d6574686f643d2247455422006d6574686f643d22504f535422006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200686f73743d22612200686f73743d22622200090008000000000000000000f87fd7a3703d0ad721406666666666e6234085eb51b81e852340d7a3703d0ad721400000000000002340000000000000f87f000000000000f87f070008000000000000000000008013000000000000001300000000000000130000000000000013000000000000001300000000000000000000000000008000000000000000800000080000000700010000001300000000000000090006000000f6285c8fc2f5e83fec51b81e85ebc13f52b81e85eb51e03f295c8fc2f528ec3fb81e85eb51b8ce3f85eb51b81e85e33f09000400000090c2f5285c8fea3f52b81e85eb51c83fec51b81e85ebe13fc3f5285c8fc2ed3f0900040000003e0ad7a3703dea3f0ad7a3703d0ac73f9a9999999999e13f713d0ad7a370ed3f63000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f07000400000002000000000000000a000000000000001300000000000000130000000000000063000004000000f79a9999999999b93ff7000000000000e03ff7000000000000f03ff9ffffffffffffff7f070004000000000000000000000013000000000000001300000000000000130000000000000009000100000000000000000013400900010000000000000000003240
+
+## errors
+metric not found
+labels required
+labels not accepted
+label keys not found
+missing labels
+value argument must be > 0
+value argument must be > 0
+set option only available on gauge metric
+counters can only be incremented/increased - operation not allowed
+observations only available on histogram or summary metric
+only observations allowed on histogram/summary metric
+value argument must be > 0
+value argument must be > 0
+metric instance already exists
+metric not found
+Metric already defined
+## after the errors
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 19
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.19
+s_seconds{quantile="0.5"} 0.56
+s_seconds{quantile="0.9"} 0.83
+s_seconds_sum 8.92
+s_seconds_count 19
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.4675
+sl_seconds{method="GET",quantile="0.5"} 0.695
+sl_seconds{method="GET",quantile="0.75"} 0.855
+sl_seconds_sum{method="GET"} 9.95
+sl_seconds_count{method="GET"} 19
+sl_seconds{method="POST",quantile="0.25"} 0.4575
+sl_seconds{method="POST",quantile="0.5"} 0.685
+sl_seconds{method="POST",quantile="0.75"} 0.845
+sl_seconds_sum{method="POST"} 9.76
+sl_seconds_count{method="POST"} 19
+# HELP h_seconds a histogram
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="0.1"} 2
+h_seconds_bucket{method="GET",code="200",le="0.5"} 10
+h_seconds_bucket{method="GET",code="200",le="1"} 19
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 19
+h_seconds_sum{method="GET",code="200"} 8.92
+h_seconds_count{method="GET",code="200"} 19
+h_seconds_bucket{method="PUT",code="500",le="0.1"} 0
+h_seconds_bucket{method="PUT",code="500",le="0.5"} 19
+h_seconds_bucket{method="PUT",code="500",le="1"} 19
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 19
+h_seconds_sum{method="PUT",code="500"} 9.5
+h_seconds_count{method="PUT",code="500"} 19
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 4.75
+g{host="b"} 18
+
+## after 22 observations
+# HELP c_total a counter
+# TYPE c_total counter
+c_total 23
+# HELP s_seconds a summary
+# TYPE s_seconds summary
+s_seconds{quantile="0.1"} 0.29
+s_seconds{quantile="0.5"} 0.66
+s_seconds{quantile="0.9"} 0.93
+s_seconds_sum 10.95
+s_seconds_count 22
+# HELP sl_seconds a labelled summary
+# TYPE sl_seconds summary
+sl_seconds{method="GET",quantile="0.25"} 0.2225
+sl_seconds{method="GET",quantile="0.5"} 0.475
+sl_seconds{method="GET",quantile="0.75"} 0.7275
+sl_seconds_sum{method="GET"} 10.92
+sl_seconds_count{method="GET"} 22
+sl_seconds{method="POST",quantile="0.25"} 0.2125
+sl_seconds{method="POST",quantile="0.5"} 0.465
+sl_seconds{method="POST",quantile="0.75"} 0.7175
+sl_seconds_sum{method="POST"} 10.7
+sl_seconds_count{method="POST"} 22
+# HELP g a gauge
+# TYPE g gauge
+g{host="a"} 5.5
+g{host="b"} 21
+g{host="c"} 0
+# HELP h_seconds recreated
+# TYPE h_seconds histogram
+h_seconds_bucket{method="GET",code="200",le="1"} 3
+h_seconds_bucket{method="GET",code="200",le="+Inf"} 3
+h_seconds_sum{method="GET",code="200"} 2.03
+h_seconds_count{method="GET",code="200"} 3
+h_seconds_bucket{method="PUT",code="500",le="1"} 3
+h_seconds_bucket{method="PUT",code="500",le="+Inf"} 3
+h_seconds_sum{method="PUT",code="500"} 1.5
+h_seconds_count{method="PUT",code="500"} 3
+`metric`mtype`label`total`cnt`val!(`c_total;`counter;`;0n;0N;,23)
+`metric`mtype`label`total`cnt`val!(`s_seconds;`summary;`;10.95;22;0.88 0.24 0.61 0.98 0.34 0.71)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="GET";10.92;22;0.93 0.29 0.66 0.02)
+`metric`mtype`label`total`cnt`val!(`sl_seconds;`summary;`method="POST";10.7;22;0.92 0.28 0.65 0.01)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="a";0n;0N;,5.5)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="b";0n;0N;,21f)
+`metric`mtype`label`total`cnt`val!(`g;`gauge;`host="c";0n;0N;,0)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="GET",code="200";2.03;3;(1f;0W)!3 3)
+`metric`mtype`label`total`cnt`val!(`h_seconds;`histogram;`method="PUT",code="500";1.5;3;(1f;0W)!3 3)
+01000000f40200006200630b00060000006d6574726963006d74797065006c6162656c00746f74616c00636e740076616c000000060000000b0009000000635f746f74616c00735f7365636f6e647300736c5f7365636f6e647300736c5f7365636f6e647300670067006700685f7365636f6e647300685f7365636f6e6473000b0009000000636f756e7465720073756d6d6172790073756d6d6172790073756d6d61727900676175676500676175676500676175676500686973746f6772616d00686973746f6772616d000b000900000000006d6574686f643d2247455422006d6574686f643d22504f53542200686f73743d22612200686f73743d22622200686f73743d226322006d6574686f643d22474554222c636f64653d2232303022006d6574686f643d22505554222c636f64653d223530302200090009000000000000000000f87f6666666666e62540d6a3703d0ad725406666666666662540000000000000f87f000000000000f87f000000000000f87f3e0ad7a3703d0040000000000000f83f0700090000000000000000000080160000000000000016000000000000001600000000000000000000000000008000000000000000800000000000000080030000000000000003000000000000000000090000000700010000001700000000000000090006000000295c8fc2f528ec3fb81e85eb51b8ce3f85eb51b81e85e33f5c8fc2f5285cef3fc3f5285c8fc2d53fb81e85eb51b8e63f090004000000c3f5285c8fc2ed3f8fc2f5285c8fd23f1f85eb51b81ee53f7b14ae47e17a943f090004000000713d0ad7a370ed3fec51b81e85ebd13fcdcccccccccce43f7b14ae47e17a843f09000100000000000000000016400900010000000000000000003540070001000000000000000000000063000002000000f7000000000000f03ff9ffffffffffffff7f0700020000000300000000000000030000000000000063000002000000f7000000000000f03ff9ffffffffffffff7f07000200000003000000000000000300000000000000
+
